@@ -1,6 +1,10 @@
 # Changelog
 
 ## 2026-12-24
+Home v2.10, Music v2.8, Video v2.10, Privacy v1.3
+- Menu rows on one line, clean bar
+
+## 2026-12-24
 Home v2.9, Music v2.7, Video v2.9, Privacy v1.2
 - Phone menu as a dropdown, one light sweep on every container
 

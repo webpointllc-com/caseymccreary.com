@@ -24,7 +24,7 @@
 @property --b{syntax:"<length>";inherits:true;initial-value:0px}
 @property --t{syntax:"<length>";inherits:true;initial-value:0px}
 @property --e{syntax:"<length>";inherits:true;initial-value:0px}
-/* Casey McCreary music page, v2.7, 2026-12-24. Dark only. Kit copied from Home v2.3.
+/* Casey McCreary music page, v2.8, 2026-12-24. Dark only. Kit copied from Home v2.3.
    Every size is rem or em and the root size follows the window, so type, spacing and letter-spacing scale as one. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;
@@ -278,6 +278,9 @@ input[type=range]::-moz-range-thumb{width:.75rem;height:.75rem;border:0;border-r
   .tabs a span{color:#fff}
   .tabs a[aria-current]{background:#ffffff1a;color:#fff}
   .tabs a:active,.tabs a:active span{color:var(--acc)}
+  .tabs ul{align-items:stretch}
+  .brand.glass::before{display:none}
+  .brand.glass{box-shadow:0 1px 0 var(--line)}
   .tall .brand{position:fixed;left:0;right:0;transform:translateY(var(--t))}
   .tall .tabs{transform:translateY(var(--t))}
   .tall .main{padding-top:calc(3.25rem + env(safe-area-inset-top,0px))}

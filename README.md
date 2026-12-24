@@ -4,10 +4,10 @@ Public pages for Casey McCreary: Home, Music, Video and Privacy.
 
 | Page | Live address | File in site/ | Version | Release tag |
 |---|---|---|---|---|
-| Home | https://www.caseymccreary.com/ | site/index.html | v2.9 | release-2026-12-24-1 |
-| Music | https://www.caseymccreary.com/music | site/music.html | v2.7 | release-2026-12-24-1 |
-| Video | https://www.caseymccreary.com/video | site/video.html | v2.9 | release-2026-12-24-1 |
-| Privacy | https://www.caseymccreary.com/privacy | site/privacy.html | v1.2 | release-2026-12-24-1 |
+| Home | https://www.caseymccreary.com/ | site/index.html | v2.10 | release-2026-12-24-2 |
+| Music | https://www.caseymccreary.com/music | site/music.html | v2.8 | release-2026-12-24-2 |
+| Video | https://www.caseymccreary.com/video | site/video.html | v2.10 | release-2026-12-24-2 |
+| Privacy | https://www.caseymccreary.com/privacy | site/privacy.html | v1.3 | release-2026-12-24-2 |
 
 GitHub Pages also serves the same files at https://webpointllc-com.github.io/caseymccreary.com/. Wix keeps the domain. The live addresses above always use www.
 
