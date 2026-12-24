@@ -24,7 +24,7 @@
 @property --b{syntax:"<length>";inherits:true;initial-value:0px}
 @property --t{syntax:"<length>";inherits:true;initial-value:0px}
 @property --e{syntax:"<length>";inherits:true;initial-value:0px}
-/* Casey McCreary music page, v2.5. Dark only. Kit copied from Home v2.3.
+/* Casey McCreary music page, v2.6. Dark only. Kit copied from Home v2.3.
    Every size is rem or em and the root size follows the window, so type, spacing and letter-spacing scale as one. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;
@@ -107,14 +107,15 @@ h2 .i{font-size:.72em;margin-top:.12em;transition:transform .3s var(--ease)}
 .row .pic{border-radius:.375rem}
 .row .vt{margin:0}
 .du{font-size:.8125rem;font-variant-numeric:tabular-nums}
-.see{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.28rem;height:1.75rem;min-width:40px;min-height:40px;padding:0 .55rem 0 .45rem;border-radius:9rem;background:#ffffff17;color:#fff;font-size:.75rem;font-weight:600;flex:none;white-space:nowrap}
+.see{position:relative;display:inline-flex;align-items:center;gap:.25rem;height:1.5rem;padding:0 .55rem 0 .45rem;border-radius:9rem;background:#ffffff17;color:#fff;font-size:max(.6875rem,8.5px);font-weight:600;flex:none;white-space:nowrap;transition:background .25s,color .2s}
 .see[hidden]{display:none}
-.see .i{font-size:.8rem;fill:var(--acc)}
+.see .i{font-size:.875rem;fill:var(--acc)}
 .see:active,.see.tap{color:var(--acc)}
 .see::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,40px);height:max(100%,40px);transform:translate(-50%,-50%)}
-.see.onpic{position:absolute;z-index:4;left:.625rem;bottom:.5rem;background:#000000a6}
+.see.onpic{position:absolute;z-index:4;left:.4rem;bottom:.4rem;background:#000000a6}
 .sqs>li,.cards>li,.tile{position:relative}
-.sqs .see.onpic,.cards .see.onpic{bottom:auto;top:calc(var(--w) - 2.25rem)}
+.sqs .see.onpic,.cards .see.onpic{bottom:auto;top:calc(var(--w) - 1.9rem)}
+.big .see.onpic{left:.625rem;bottom:.625rem}
 .big{position:relative}
 .line{display:flex;align-items:center;column-gap:.45rem;border-top:1px solid var(--line)}
 .line>.card{flex:1;min-width:0}

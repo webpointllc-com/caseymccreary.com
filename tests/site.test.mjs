@@ -25,6 +25,8 @@ const OWN = new Set(["/", "/music", "/video", "/bio", "/news", "/shop", "/privac
 const PLAY_SONGS = 19;
 const PLAY_VIDEOS = 7;
 const AUDIO = join(SITE, "audio");
+const FILMS = join(SITE, "films");
+const HOLIDAY = join(SITE, "holiday.js");
 
 function read(rel) {
   return readFileSync(join(ROOT, rel), "utf8");
@@ -148,6 +150,14 @@ function audioNames(html) {
   return names;
 }
 
+function filmNames(html) {
+  const names = [];
+  const re = /mp4:'films\/([^']+)'/g;
+  let m;
+  while ((m = re.exec(html))) names.push(m[1]);
+  return names;
+}
+
 test("every audio file named in a page is in site/audio and every file there is used", () => {
   assert.ok(existsSync(AUDIO), "site/audio is missing");
   const named = new Set();
@@ -160,6 +170,41 @@ test("every audio file named in a page is in site/audio and every file there is 
   }
   for (const name of onDisk) {
     assert.ok(named.has(name), name + " is in site/audio/ but no page uses it");
+  }
+});
+
+test("every film named in a page is in site/films and every file there is used", () => {
+  assert.ok(existsSync(FILMS), "site/films is missing");
+  const named = new Set();
+  for (const file of ["index.html", "music.html", "video.html"]) {
+    for (const name of filmNames(read("site/" + file))) named.add(name);
+  }
+  const onDisk = readdirSync(FILMS).filter((name) => !name.startsWith("."));
+  for (const name of named) {
+    assert.ok(existsSync(join(FILMS, name)), name + " is named in a page but missing from site/films/");
+  }
+  for (const name of onDisk) {
+    assert.ok(named.has(name), name + " is in site/films/ but no page uses it");
+  }
+});
+
+test("holiday.js compiles and is loaded by Home only", () => {
+  assert.ok(existsSync(HOLIDAY), "site/holiday.js is missing");
+  try {
+    new Script(readFileSync(HOLIDAY, "utf8"), { filename: "holiday.js" });
+  } catch (err) {
+    assert.fail("holiday.js does not compile: " + err.message);
+  }
+  const home = read("site/index.html");
+  assert.match(home, /holiday\.js/, "Home does not load holiday.js");
+  for (const file of ["music.html", "video.html", "privacy.html"]) {
+    assert.equal(read("site/" + file).includes("holiday.js"), false, file + " loads holiday.js");
+  }
+});
+
+test("no end: left in the pages", () => {
+  for (const file of ["index.html", "music.html", "video.html"]) {
+    assert.equal(read("site/" + file).includes("end:"), false, file + " still has end:");
   }
 });
 

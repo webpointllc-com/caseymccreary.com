@@ -13,7 +13,7 @@ www.caseymccreary.com stays on Wix. Menu links on these pages already point ther
 
 ## Folder map
 
-- `site/` — what GitHub Pages publishes (`index.html`, `music.html`, `video.html`, `privacy.html`, `pages.json`, `404.html`, `.nojekyll`)
+- `site/` — what GitHub Pages publishes (`index.html`, `music.html`, `video.html`, `privacy.html`, `pages.json`, `404.html`, `.nojekyll`, `audio/`, `films/`, `holiday.js`)
 - `wix/wix-code.html` — the one snippet for Wix, pasted once
 - `tests/site.test.mjs` — `node --test`, no packages
 - `.github/workflows/pages.yml` — on every push to `main`: test, then deploy `site/`

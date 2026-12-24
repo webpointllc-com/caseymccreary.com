@@ -25,7 +25,7 @@
 @property --b{syntax:"<length>";inherits:true;initial-value:0px}
 @property --t{syntax:"<length>";inherits:true;initial-value:0px}
 @property --e{syntax:"<length>";inherits:true;initial-value:0px}
-/* Casey McCreary main page, v2.7. Dark only.
+/* Casey McCreary main page, v2.8. Dark only.
    Every size is rem or em and the root size follows the window, so type, spacing and letter-spacing scale as one. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;
@@ -107,14 +107,15 @@ h2 .i{font-size:.72em;margin-top:.12em;transition:transform .3s var(--ease)}
 .row .pic{border-radius:.375rem}
 .row .vt{margin:0}
 .du{font-size:.8125rem;font-variant-numeric:tabular-nums}
-.see{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.28rem;height:1.75rem;min-width:40px;min-height:40px;padding:0 .55rem 0 .45rem;border-radius:9rem;background:#ffffff17;color:#fff;font-size:.75rem;font-weight:600;flex:none;white-space:nowrap}
+.see{position:relative;display:inline-flex;align-items:center;gap:.25rem;height:1.5rem;padding:0 .55rem 0 .45rem;border-radius:9rem;background:#ffffff17;color:#fff;font-size:max(.6875rem,8.5px);font-weight:600;flex:none;white-space:nowrap;transition:background .25s,color .2s}
 .see[hidden]{display:none}
-.see .i{font-size:.8rem;fill:var(--acc)}
+.see .i{font-size:.875rem;fill:var(--acc)}
 .see:active,.see.tap{color:var(--acc)}
 .see::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,40px);height:max(100%,40px);transform:translate(-50%,-50%)}
-.see.onpic{position:absolute;z-index:4;left:.625rem;bottom:.5rem;background:#000000a6}
+.see.onpic{position:absolute;z-index:4;left:.4rem;bottom:.4rem;background:#000000a6}
 .sqs>li,.cards>li,.tile{position:relative}
-.sqs .see.onpic,.cards .see.onpic{bottom:auto;top:calc(var(--w) - 2.25rem)}
+.sqs .see.onpic,.cards .see.onpic{bottom:auto;top:calc(var(--w) - 1.9rem)}
+.big .see.onpic{left:.625rem;bottom:.625rem}
 .big{position:relative}
 .line{display:flex;align-items:center;column-gap:.45rem;border-top:1px solid var(--line)}
 .line>.card{flex:1;min-width:0}
@@ -248,6 +249,9 @@ h2 .i{font-size:.72em;margin-top:.12em;transition:transform .3s var(--ease)}
 .stage iframe{width:133.334%;height:133.334%;transform:scale(.75);transform-origin:0 0}
 .stage iframe:fullscreen{width:100%;height:100%;transform:none}
 .stage .in{opacity:1}.stage .away{visibility:hidden}
+.goplay{position:absolute;z-index:5;left:50%;top:50%;width:3rem;height:3rem;margin:-1.5rem 0 0 -1.5rem;color:#fff;filter:drop-shadow(0 .125rem .4rem #000000b3);pointer-events:none}
+.goplay[hidden]{display:none}
+.goplay .i{width:3rem;height:3rem;fill:#fff}
 .vp .grab{left:calc(50% - 1.125rem)}
 .vi{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8rem .5rem;padding:.9rem var(--gx) 0}
 .vi .dn{justify-self:end}.vi .pt{margin:0;font-size:1.125rem}.vi .ns{margin:0;height:2.5rem;font-size:.875rem}.vi .chip{height:2.5rem;padding:0 1.1rem;font-weight:600}
@@ -508,7 +512,7 @@ const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`,EQ='<span class="eq"><i
 /* ---------- content ----------
    art/pic = Wix media file, yt = YouTube thumbnail, f = where the crop looks.
    A song with no mp3 shows grey until there is a real recording: add its mp3 and len and it plays.
-   A video plays from yt (YouTube) or mp4 (Wix video, at = start second). With neither it shows grey. */
+   A video plays from yt (YouTube) or mp4 (own film or Wix video, at = start second). With neither it shows grey. */
 const ORIGINALS=[
 {id:'paper-tigers',t:'Paper Tigers',len:'3:10',mp3:'22a4b2_3d98171b9bbf4f9dafbf9fbf37fd9742.mp3',art:'22a4b2_98fdb2d24f3a4dc8bed1dc91cd8b4c97~mv2.png'},
 {id:'fools-gold',t:"Fool's Gold",len:'3:11',mp3:'22a4b2_292b8862a6be4d42b0e8e91e731d9e0d.mp3',art:'22a4b2_363c83ede00947f1ab92a2b8e1bae179~mv2.png'},
@@ -536,12 +540,12 @@ const COVERS=[
 const VIDEOS=[
 {id:'fools-gold',t:"Fool's Gold",s:'Official Music Video',yt:'Wb3v8dfSOnQ',cls:' trim'},
 {id:'psychedelic-eyes',t:'Psychedelic Eyes',s:'Official Lyric Video',yt:'iM-ud7pWxiQ'},
-{id:'boston-rain',t:'Boston Rain',s:"Live at Vitello's",pic:'22a4b2_bb7ea09c84614226ab0de90db14d8774~mv2.jpeg',mp4:'22a4b2_b2bb8890891142fb97f0776b248fd2b4',end:269},
+{id:'boston-rain',t:'Boston Rain',s:"Live at Vitello's",pic:'22a4b2_bb7ea09c84614226ab0de90db14d8774~mv2.jpeg',mp4:'films/boston-rain.mp4'},
 {id:'goodbye-yellow-brick-road',t:'Goodbye Yellow Brick Road',s:'Elton John Cover',yt:'GwGKnzeanG4'},
 {id:'this-charming-man',t:'This Charming Man',s:'The Smiths Cover',pic:'22a4b2_4e00222490ba4c3a8fc813bcd00749cb~mv2.jpeg',mp4:'22a4b2_c04d0589cdc74c60b2972dd0150e88e1',at:15},
 {id:'mack-the-knife',t:'Mack the Knife',s:'Throwback Live Cover',pic:'22a4b2_0658f0685c754295863615f66045003e~mv2.jpeg',mp4:'22a4b2_b9b1cc0dec8b47659b4b6233fc2844f1'},
 {id:'a-house-is-not-a-home',t:'A House Is Not A Home',s:'Luther Vandross Cover',pic:'99962e_e334c9a3d44b4953b9bc5cb25621b7af~mv2.png'},
-{id:'fly-me-to-the-moon',t:'Fly Me to the Moon',s:'Frank Sinatra Tribute',pic:'22a4b2_5ffdfeb7132c43bebb357ca56b89e1d5~mv2.png',f:'fp_0.50_0.28',mp4:'22a4b2_b2bb8890891142fb97f0776b248fd2b4',at:290,end:546}
+{id:'fly-me-to-the-moon',t:'Fly Me to the Moon',s:'Frank Sinatra Tribute',pic:'22a4b2_5ffdfeb7132c43bebb357ca56b89e1d5~mv2.png',f:'fp_0.50_0.28',mp4:'films/fly-me-to-the-moon.mp4'}
 ];
 const FEATURES=[
 {id:'touch',song:'touch-the-sky',e:'Featured song',t:'Touch The Sky',s:'Casey McCreary',c:'Listen now',pic:'99962e_68386621d2c042c3806dd04ee1c42a0e~mv2.jpg'},
@@ -710,17 +714,19 @@ for(const t of['touchend','touchcancel'])pop.addEventListener(t,()=>{if(y0===nul
 const VQ=VIDEOS.filter(plays),VP=E('vp'),ST=E('stage'),F=document.createElement('video');
 let vi=0,yt=null,heard=false,ran=false,Z,zi,back=null;
 F.controls=F.playsInline=true;F.preload='auto';F.className='away';F.setAttribute('controlslist','nodownload');ST.append(F);
+const GP=document.createElement('span');GP.className='goplay';GP.hidden=true;GP.innerHTML=ic('play');ST.append(GP);
 const watching=()=>root.classList.contains('watch');
 const send=o=>{try{yt.contentWindow.postMessage(JSON.stringify({id:1,channel:'widget',...o}),'https://www.youtube.com')}catch(e){}};
 const tell=(func,...args)=>yt&&send({event:'command',func,args});
 const shown=n=>{ST.classList.remove('gh');n.classList.add('in')};
-const sorry=t=>{ST.classList.remove('gh');E('vs').textContent=t||"Couldn't load this video. Try the next one."};
-const dropFile=()=>{F.pause();F.removeAttribute('src');F.load();F.classList.remove('in')};
-const file=()=>{const v=VQ[vi];F.src=`https://video.wixstatic.com/video/${v.mp4}/${Z[zi]}/mp4/file.mp4${v.at?'#t='+v.at:''}`;F.play().catch(()=>{})};
-F.oncanplay=()=>shown(F);F.onplay=()=>au.pause();F.onended=()=>nextVid();
-F.ontimeupdate=()=>{const v=VQ[vi];if(v&&v.end&&F.currentTime>=v.end){F.ontimeupdate=null;F.pause();nextVid();F.ontimeupdate=endAt}};
-const endAt=F.ontimeupdate;
-F.onerror=()=>{if(F.getAttribute('src')){if(++zi<Z.length)file();else sorry()}};
+const sorry=t=>{ST.classList.remove('gh');GP.hidden=true;E('vs').textContent=t||"Couldn't load this video. Try the next one."};
+const dropFile=()=>{F.pause();F.removeAttribute('src');F.load();F.classList.remove('in');GP.hidden=true};
+const ours=n=>n&&n.includes('/');
+const srcFile=v=>ours(v.mp4)?`https://webpointllc-com.github.io/caseymccreary.com/${v.mp4}${v.at?'#t='+v.at:''}`:`https://video.wixstatic.com/video/${v.mp4}/${Z[zi]}/mp4/file.mp4${v.at?'#t='+v.at:''}`;
+const file=()=>{const v=VQ[vi];GP.hidden=true;F.src=srcFile(v);F.play().catch(()=>{if(!F.classList.contains('in'))GP.hidden=false})};
+F.onplaying=()=>{GP.hidden=true;shown(F)};F.onplay=()=>au.pause();F.onended=()=>nextVid();
+F.onerror=()=>{if(F.getAttribute('src')){if(!ours(VQ[vi].mp4)&&++zi<Z.length)file();else sorry()}};
+ST.addEventListener('click',()=>{const v=VQ[vi];if(v&&v.mp4&&F.paused){GP.hidden=true;F.play().catch(()=>{GP.hidden=false})}});
 function tube(v){
   if(yt)yt.remove();
   const f=yt=document.createElement('iframe');let n=0;
@@ -741,7 +747,7 @@ function loadVid(){
     yt.classList.remove('away');yt.title=v.t;
   }else{
     if(yt){tell('pauseVideo');yt.classList.add('away')}
-    const c=navigator.connection||{};Z=c.saveData||/2g|3g/.test(c.effectiveType||'')?['480p','720p','1080p']:['720p','480p','1080p'];zi=0;
+    if(ours(v.mp4)){Z=['own'];zi=0}else{const c=navigator.connection||{};Z=c.saveData||/2g|3g/.test(c.effectiveType||'')?['480p','720p','1080p']:['720p','480p','1080p'];zi=0}
     F.setAttribute('aria-label',v.t);file();
   }
 }
@@ -880,5 +886,6 @@ if(self!==top){
 }
 })();
 </script>
+<script src="https://webpointllc-com.github.io/caseymccreary.com/holiday.js" defer></script><!-- holiday 2026: ends by itself, to remove it delete this line and holiday.js -->
 </body>
 </html>

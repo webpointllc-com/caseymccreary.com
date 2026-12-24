@@ -1,6 +1,10 @@
 # Changelog
 
 ## 2026-12-23
+Home v2.8, Music v2.6, Video v2.7, Privacy v1.1
+- Smaller Watch pill, two films of their own, holiday layer
+
+## 2026-12-23
 Home v2.7, Music v2.5, Video v2.6, Privacy v1.1
 - Every work once: 19 songs, 7 videos, Watch links to the video
 

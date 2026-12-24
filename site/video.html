@@ -27,7 +27,7 @@
 @property --b{syntax:"<length>";inherits:true;initial-value:0px}
 @property --t{syntax:"<length>";inherits:true;initial-value:0px}
 @property --e{syntax:"<length>";inherits:true;initial-value:0px}
-/* Casey McCreary video page, v2.6. Dark only. Kit copied from Home v2.3.
+/* Casey McCreary video page, v2.7. Dark only. Kit copied from Home v2.3.
    Every size is rem or em and the root size follows the window, so type, spacing and letter-spacing scale as one. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;
@@ -126,6 +126,9 @@ h2 .i{font-size:.72em;margin-top:.12em;transition:transform .3s var(--ease)}
 .stage iframe{width:133.334%;height:133.334%;transform:scale(.75);transform-origin:0 0}
 .stage iframe:fullscreen{width:100%;height:100%;transform:none}
 .stage .in{opacity:1}.stage .away{visibility:hidden}
+.goplay{position:absolute;z-index:5;left:50%;top:50%;width:3rem;height:3rem;margin:-1.5rem 0 0 -1.5rem;color:#fff;filter:drop-shadow(0 .125rem .4rem #000000b3);pointer-events:none}
+.goplay[hidden]{display:none}
+.goplay .i{width:3rem;height:3rem;fill:#fff}
 /* out of view when a video is picked: the same popup as on Home, a sheet on the phone, a big card in the middle on desktop */
 @keyframes up{from{translate:0 60%;opacity:0}}
 .watch .vp{position:fixed;z-index:42;inset:auto 0 0;padding:1.4rem 0 calc(1.1rem + env(safe-area-inset-bottom,0px));border-radius:1.75rem 1.75rem 0 0;box-shadow:0 -1rem 3rem #000000b3;animation:up .45s var(--ease)}
@@ -194,12 +197,13 @@ h2 .i{font-size:.72em;margin-top:.12em;transition:transform .3s var(--ease)}
 .pop .tint i{inset:-3rem;filter:blur(2.75rem) saturate(1.5);opacity:.5}
 .pop .tint::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#0000,#00000080 55%,#000000d9)}
 .grab{position:absolute!important;top:.5rem;width:2.25rem!important;height:.25rem;border-radius:1rem;background:#ffffff4d}
-.see{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.28rem;height:1.75rem;min-width:40px;min-height:40px;padding:0 .55rem 0 .45rem;border-radius:9rem;background:#ffffff17;color:#fff;font-size:.75rem;font-weight:600;flex:none;white-space:nowrap}
+.see{position:relative;display:inline-flex;align-items:center;gap:.25rem;height:1.5rem;padding:0 .55rem 0 .45rem;border-radius:9rem;background:#ffffff17;color:#fff;font-size:max(.6875rem,8.5px);font-weight:600;flex:none;white-space:nowrap;transition:background .25s,color .2s}
 .see[hidden]{display:none}
-.see .i{font-size:.8rem;fill:var(--acc)}
+.see .i{font-size:.875rem;fill:var(--acc)}
 .see:active,.see.tap{color:var(--acc)}
 .see::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,40px);height:max(100%,40px);transform:translate(-50%,-50%)}
-.see.onpic{position:absolute;z-index:4;left:.625rem;bottom:.5rem;background:#000000a6}
+.see.onpic{position:absolute;z-index:4;left:.4rem;bottom:.4rem;background:#000000a6}
+.big .see.onpic{left:.625rem;bottom:.625rem}
 .big{position:relative;display:block;width:min(100%,21rem,42vh);aspect-ratio:1;border-radius:.75rem;overflow:hidden;background:#141416;box-shadow:0 1rem 2.5rem #00000099}
 .x{position:absolute!important;z-index:2;top:2.1rem;right:max(2.1rem,calc(50% - 9.9rem));width:2rem!important;height:2rem;font-size:.9375rem;background:#000000a6}
 .pt{font-size:1.25rem;font-weight:600;line-height:1.25;letter-spacing:-.02em;margin-top:1.1rem}
@@ -306,7 +310,7 @@ input[type=range]::-moz-range-thumb{width:.75rem;height:.75rem;border:0;border-r
 .tall.watch .vp{top:0;bottom:auto}
 @media(min-width:760px){.tall.watch .vp{margin-top:0;transform:translateY(calc(var(--t) + (var(--vh) - 100%)/2))}.tall .tabs{position:static;transform:none}.tall .side{transform:translateY(var(--t))}.tall .pop{transform:translateY(calc(var(--b) - 100% - var(--db) - var(--dh) - .75rem))}}
 
-/* phone and tablet: Featured On between Next Video and All Videos. from 1120px: column beside the player */
+/* phone and tablet: All Videos right under Next Video, Featured On after it. from 1120px: column beside the player */
 .spot{display:contents}
 @media(min-width:1120px){
   .spot{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,22rem);column-gap:var(--gap);align-items:stretch;padding-right:var(--gx)}
@@ -318,6 +322,7 @@ input[type=range]::-moz-range-thumb{width:.75rem;height:.75rem;border:0;border-r
   .spot .featads .sc.ads{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;gap:.75rem;overflow:visible;height:100%;padding:0;scroll-snap-type:none}
   .spot .featads .sc.ads>li{width:100%}
   .spot .featads .ad{height:100%}
+  .spot #list,.spot .vlist{grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* play, pause and all player controls: plain white icons without a circle, blue while pressed */
@@ -397,13 +402,13 @@ input[type=range]::-moz-range-thumb{width:.75rem;height:.75rem;border:0;border-r
   <div class="vact">
     <button class="ns" data-do="nextvid">Next Video<svg class="i"><use href="#i-go"/></svg></button>
   </div>
+  <h2 id="list">All Videos</h2>
+  <ul class="vlist" id="vlist"></ul>
   <div class="featads">
     <h2>Featured On</h2>
     <div class="rail"><ul class="sc ads" id="ads"></ul></div>
   </div>
   </div>
-  <h2 id="list">All Videos</h2>
-  <ul class="vlist" id="vlist"></ul>
 </main>
 
 <section class="pl glass gha ghs" id="pl" aria-label="Music player">
@@ -461,12 +466,12 @@ const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const VIDEOS=[
 {id:'fools-gold',t:"Fool's Gold",s:'Official Music Video',yt:'Wb3v8dfSOnQ',dur:'3:13',cls:' trim'},
 {id:'psychedelic-eyes',t:'Psychedelic Eyes',s:'Official Lyric Video',yt:'iM-ud7pWxiQ',dur:'3:57'},
-{id:'boston-rain',t:'Boston Rain',s:"Live at Vitello's",pic:'22a4b2_bb7ea09c84614226ab0de90db14d8774~mv2.jpeg',mp4:'22a4b2_b2bb8890891142fb97f0776b248fd2b4',end:269,dur:'4:29'},
+{id:'boston-rain',t:'Boston Rain',s:"Live at Vitello's",pic:'22a4b2_bb7ea09c84614226ab0de90db14d8774~mv2.jpeg',mp4:'films/boston-rain.mp4',dur:'4:28'},
 {id:'goodbye-yellow-brick-road',t:'Goodbye Yellow Brick Road',s:'Elton John Cover',yt:'GwGKnzeanG4',dur:'3:22'},
 {id:'this-charming-man',t:'This Charming Man',s:'The Smiths Cover',pic:'22a4b2_4e00222490ba4c3a8fc813bcd00749cb~mv2.jpeg',mp4:'22a4b2_c04d0589cdc74c60b2972dd0150e88e1',at:15,dur:'2:37'},
 {id:'mack-the-knife',t:'Mack the Knife',s:'Throwback Live Cover',pic:'22a4b2_0658f0685c754295863615f66045003e~mv2.jpeg',mp4:'22a4b2_b9b1cc0dec8b47659b4b6233fc2844f1',dur:'3:42'},
 {id:'a-house-is-not-a-home',t:'A House Is Not A Home',s:'Luther Vandross Cover',pic:'99962e_e334c9a3d44b4953b9bc5cb25621b7af~mv2.png'},
-{id:'fly-me-to-the-moon',t:'Fly Me to the Moon',s:'Frank Sinatra Tribute',pic:'22a4b2_5ffdfeb7132c43bebb357ca56b89e1d5~mv2.png',f:'fp_0.50_0.28',mp4:'22a4b2_b2bb8890891142fb97f0776b248fd2b4',at:290,end:546,dur:'4:16'}
+{id:'fly-me-to-the-moon',t:'Fly Me to the Moon',s:'Frank Sinatra Tribute',pic:'22a4b2_5ffdfeb7132c43bebb357ca56b89e1d5~mv2.png',f:'fp_0.50_0.28',mp4:'films/fly-me-to-the-moon.mp4',dur:'4:15'}
 ];
 const ORIGINALS=[
 {id:'paper-tigers',t:'Paper Tigers',len:'3:10',mp3:'22a4b2_3d98171b9bbf4f9dafbf9fbf37fd9742.mp3',art:'22a4b2_98fdb2d24f3a4dc8bed1dc91cd8b4c97~mv2.png'},
@@ -533,19 +538,21 @@ addEventListener('load',()=>setTimeout(()=>all('img[loading=lazy]',m=>{m.loading
 const VQ=VIDEOS.filter(plays),VP=E('vp'),ST=E('stage'),PI=E('posterImg'),F=document.createElement('video');
 let vi=0,yt=null,heard=false,ran=false,Z,zi,back=null;
 F.controls=F.playsInline=true;F.preload='auto';F.className='away';F.setAttribute('controlslist','nodownload');ST.append(F);
+const GP=document.createElement('span');GP.className='goplay';GP.hidden=true;GP.innerHTML=ic('play');ST.append(GP);
 const clock=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 const watching=()=>root.classList.contains('watch');
 const send=o=>{try{yt.contentWindow.postMessage(JSON.stringify({id:1,channel:'widget',...o}),'https://www.youtube.com')}catch(e){}};
 const tell=(func,...args)=>yt&&send({event:'command',func,args});
 const shown=n=>{ST.classList.remove('gh');n.classList.add('in')};
 const line=t=>all('[data-vs]',n=>n.textContent=t);
-const sorry=t=>{ST.classList.remove('gh');line(t||"Couldn't load this video. Try the next one.")};
-const dropFile=()=>{F.pause();F.removeAttribute('src');F.load();F.classList.remove('in')};
-const file=()=>{const v=VQ[vi];F.src=`https://video.wixstatic.com/video/${v.mp4}/${Z[zi]}/mp4/file.mp4${v.at?'#t='+v.at:''}`;F.play().catch(()=>{})};
-F.oncanplay=()=>shown(F);F.onplay=()=>hush();F.onended=()=>nextVid();
-F.ontimeupdate=()=>{const x=VQ[vi];if(x&&x.end&&F.currentTime>=x.end){F.ontimeupdate=null;F.pause();nextVid();F.ontimeupdate=endAt}};
-const endAt=F.ontimeupdate;
-F.onerror=()=>{if(F.getAttribute('src')){if(++zi<Z.length)file();else sorry()}};
+const sorry=t=>{ST.classList.remove('gh');GP.hidden=true;line(t||"Couldn't load this video. Try the next one.")};
+const dropFile=()=>{F.pause();F.removeAttribute('src');F.load();F.classList.remove('in');GP.hidden=true};
+const ours=n=>n&&n.includes('/');
+const srcFile=v=>ours(v.mp4)?`https://webpointllc-com.github.io/caseymccreary.com/${v.mp4}${v.at?'#t='+v.at:''}`:`https://video.wixstatic.com/video/${v.mp4}/${Z[zi]}/mp4/file.mp4${v.at?'#t='+v.at:''}`;
+const file=()=>{const v=VQ[vi];GP.hidden=true;F.src=srcFile(v);F.play().catch(()=>{if(!F.classList.contains('in'))GP.hidden=false})};
+F.onplaying=()=>{GP.hidden=true;shown(F)};F.onplay=()=>hush();F.onended=()=>nextVid();
+F.onerror=()=>{if(F.getAttribute('src')){if(!ours(VQ[vi].mp4)&&++zi<Z.length)file();else sorry()}};
+ST.addEventListener('click',()=>{const v=VQ[vi];if(v&&v.mp4&&F.paused){GP.hidden=true;F.play().catch(()=>{GP.hidden=false})}});
 function tube(v,go){
   if(yt)yt.remove();
   const f=yt=document.createElement('iframe');let n=0;
@@ -569,7 +576,7 @@ function loadVid(go){
     if(yt){yt.classList.remove('away');yt.title=v.t}
   }else{
     if(yt){tell('pauseVideo');yt.classList.add('away')}
-    const c=navigator.connection||{};Z=c.saveData||/2g|3g/.test(c.effectiveType||'')?['480p','720p','1080p']:['720p','480p','1080p'];zi=0;
+    if(ours(v.mp4)){Z=['own'];zi=0}else{const c=navigator.connection||{};Z=c.saveData||/2g|3g/.test(c.effectiveType||'')?['480p','720p','1080p']:['720p','480p','1080p'];zi=0}
     F.setAttribute('aria-label',v.t);file();
   }
 }
@@ -586,7 +593,7 @@ const stopVid=()=>{F.pause();tell('pauseVideo')};
 /* is the player where the visitor can see it? In a tall Wix box --t and --b hold the visible part */
 const inView=()=>{const r=ST.getBoundingClientRect(),g=getComputedStyle(root),tall=root.classList.contains('tall'),t=tall?parseFloat(g.getPropertyValue('--t')):0,b=tall?parseFloat(g.getPropertyValue('--b')):innerHeight;return r.top>=t-r.height*.2&&r.bottom<=b+r.height*.2};
 function out(v){
-  root.classList.toggle('watch',v);all('.side,.pl,.main>h1,.main>h2,.vlist,.vmeta,.vact,.featads',n=>n.inert=v);
+  root.classList.toggle('watch',v);all('.side,.pl,.main>h1,.main>h2,.spot h2,.vlist,.vmeta,.vact,.featads',n=>n.inert=v);
   if(v){back=document.activeElement;VP.focus({preventScroll:true})}else if(back)back.focus({preventScroll:true});
 }
 function watch(id){
