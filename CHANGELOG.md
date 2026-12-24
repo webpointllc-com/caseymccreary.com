@@ -1,6 +1,10 @@
 # Changelog
 
 ## 2026-12-23
+Home v2.8, Music v2.6, Video v2.8, Privacy v1.1
+- Video list lines up with Featured On
+
+## 2026-12-23
 Home v2.8, Music v2.6, Video v2.7, Privacy v1.1
 - Smaller Watch pill, two films of their own, holiday layer
 
