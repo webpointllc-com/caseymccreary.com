@@ -2,14 +2,14 @@
 
 Public pages for Casey McCreary: Home, Music, Video and Privacy.
 
-GitHub Pages serves the files in `site/`. The live addresses are:
+| Page | Live address | File in site/ | Version | Release tag |
+|---|---|---|---|---|
+| Home | https://www.caseymccreary.com/ | site/index.html | v2.9 | release-2026-12-24-1 |
+| Music | https://www.caseymccreary.com/music | site/music.html | v2.7 | release-2026-12-24-1 |
+| Video | https://www.caseymccreary.com/video | site/video.html | v2.9 | release-2026-12-24-1 |
+| Privacy | https://www.caseymccreary.com/privacy | site/privacy.html | v1.2 | release-2026-12-24-1 |
 
-- Home: https://webpointllc-com.github.io/caseymccreary.com/
-- Music: https://webpointllc-com.github.io/caseymccreary.com/music.html
-- Video: https://webpointllc-com.github.io/caseymccreary.com/video.html
-- Privacy: https://webpointllc-com.github.io/caseymccreary.com/privacy.html
-
-www.caseymccreary.com stays on Wix. Menu links on these pages already point there.
+GitHub Pages also serves the same files at https://webpointllc-com.github.io/caseymccreary.com/. Wix keeps the domain. The live addresses above always use www.
 
 ## Folder map
 
@@ -21,7 +21,7 @@ www.caseymccreary.com stays on Wix. Menu links on these pages already point ther
 
 ## Release
 
-A release copies the newest page files into `site/`, adds one canonical line after each title, runs the tests, tags `release-YYYY-MM-DD-N`, and waits until the live files match.
+`kit/release.py "what changed"` copies the newest page files into `site/`, adds one canonical line after each title, runs the tests, commits, tags `release-YYYY-MM-DD-N`, pushes, and waits until the live files match.
 
 ```
 npm test
@@ -32,6 +32,16 @@ A local preview of `site/`:
 ```
 npm start
 ```
+
+## Go back to an older version
+
+Each release is a git tag. To put an older release back on `main`:
+
+```
+git checkout release-2026-12-23-7 -- site
+```
+
+Then commit and push, or run `kit/release.py` after restoring the matching page files.
 
 ## How Wix loads it
 

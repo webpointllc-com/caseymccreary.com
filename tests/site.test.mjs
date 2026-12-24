@@ -263,6 +263,56 @@ test("own-site links stay on /, /music, /video, /bio, /news, /shop, /privacy", (
   }
 });
 
+function menuHrefs(html) {
+  const block = html.match(/<ul id="links">([\s\S]*?)<\/ul>/);
+  if (!block) return [];
+  const hrefs = [];
+  const re = /href="(https:\/\/www\.caseymccreary\.com\/[^"]*)"/g;
+  let m;
+  while ((m = re.exec(block[1]))) hrefs.push(m[1]);
+  return hrefs;
+}
+
+test("all four pages have the same six menu links with www, and the menu ids", () => {
+  const want = [
+    "https://www.caseymccreary.com/",
+    "https://www.caseymccreary.com/music",
+    "https://www.caseymccreary.com/video",
+    "https://www.caseymccreary.com/bio",
+    "https://www.caseymccreary.com/news",
+    "https://www.caseymccreary.com/shop",
+  ];
+  for (const file of ["index.html", "music.html", "video.html", "privacy.html"]) {
+    const html = read("site/" + file);
+    assert.deepEqual(menuHrefs(html), want, file + " menu links");
+    assert.match(html, /id="tg"/, file + " is missing #tg");
+    assert.match(html, /id="nav"/, file + " is missing #nav");
+    assert.match(html, /id="links"/, file + " is missing #links");
+    assert.equal(html.includes(".menu .pl"), false, file + " still has the old bottom button rule");
+    assert.match(html, /@keyframes once/, file + " is missing @keyframes once");
+    assert.match(html, /const sweep=/, file + " is missing the sweep code");
+  }
+});
+
+test("README versions are the ones in site/", () => {
+  const readme = read("README.md");
+  const rows = [
+    ["Home", "index.html"],
+    ["Music", "music.html"],
+    ["Video", "video.html"],
+    ["Privacy", "privacy.html"],
+  ];
+  for (const [label, file] of rows) {
+    const html = read("site/" + file);
+    const ver = html.match(/Casey McCreary [^,\n]+, (v\d+\.\d+)/);
+    assert.ok(ver, file + " has no version in its first comment");
+    const line = readme.split("\n").find((row) => row.startsWith("| " + label + " |"));
+    assert.ok(line, "README has no " + label + " row");
+    assert.match(line, new RegExp("\\| " + ver[1].replace(".", "\\.") + " \\|"), "README " + label + " is not " + ver[1]);
+    assert.match(html, new RegExp(ver[1].replace(".", "\\.") + ", 2026-"), file + " first comment has no date");
+  }
+});
+
 test("Wix code compiles, is under 5 KB, start list files exist, pages.json lists the site pages", () => {
   const path = join(ROOT, "wix", "wix-code.html");
   assert.ok(existsSync(path), "wix/wix-code.html is missing");

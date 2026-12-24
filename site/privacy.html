@@ -23,7 +23,7 @@
 <style>
 @property --b{syntax:"<length>";inherits:true;initial-value:0px}
 @property --t{syntax:"<length>";inherits:true;initial-value:0px}
-/* Casey McCreary privacy page, v1.1. Same tokens, menu and scale as Home v2.4. Dark only.
+/* Casey McCreary privacy page, v1.2, 2026-12-24. Same tokens, menu and scale as Home v2.4. Dark only.
    Every size is rem or em and the root size follows the window, so type, spacing and letter-spacing scale as one. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;
@@ -62,9 +62,6 @@ a:active,button:active,.tap{color:var(--acc)}
 .tabs a .i{font-size:1.375rem}
 .tabs a[aria-current]{background:#ffffff1a;color:var(--acc)}
 .tg{position:absolute;inset:0;width:100%;display:grid;place-items:center;font-size:1.4375rem;transition:opacity .2s}
-.menu .tabs{width:calc(100% - 2*var(--dx));height:3.75rem}
-.menu .tabs ul{visibility:visible;opacity:1;transition:opacity .35s .1s}
-.menu .tg{opacity:0;pointer-events:none}
 
 /* main column */
 .main{display:block;position:relative;min-width:0;padding-bottom:calc(var(--dh) + var(--db) + 1.5rem)}
@@ -96,13 +93,39 @@ h2 .i{font-size:.72em;margin-top:.12em;transition:transform .3s var(--ease)}
 .end{margin:0 var(--gx);padding-top:1.1rem;border-top:1px solid var(--line);font-size:.75rem;line-height:1.5}
 
 /* tablet and desktop: menu becomes the left column */
+
+/* phone under 760: sticky bar, dropdown at the top right, player full width */
+@media(max-width:759px){
+  .brand{position:sticky;top:0;z-index:32;width:100%;height:calc(3.25rem + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 3.5rem 0 var(--gx);background:transparent}
+  .tabs{left:auto;right:.5rem;bottom:auto;top:calc(env(safe-area-inset-top,0px) + (3.25rem - 2.75rem)/2);z-index:33;width:2.75rem;height:2.75rem;border-radius:0;overflow:visible;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
+  .tabs.glass{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tabs::before,.tabs.glass::before{display:none}
+  .tg{position:relative;inset:auto;width:2.75rem;height:2.75rem;font-size:1.4rem;color:var(--acc)}
+  .tg .i{fill:var(--acc);width:1.4rem;height:1.4rem}
+  .tg .ox{display:none}
+  .menu .tg .ol{display:none}
+  .menu .tg .ox{display:block}
+  .tabs ul{position:absolute;inset:auto;top:100%;right:0;left:auto;width:11.5rem;display:flex;flex-direction:column;gap:0;padding:.375rem;border-radius:1.125rem;background:linear-gradient(#ffffff1c,#ffffff0a),#2c2c2ef2;-webkit-backdrop-filter:blur(.75rem) saturate(1.8);backdrop-filter:blur(.75rem) saturate(1.8);box-shadow:0 .75rem 2rem #00000073,0 .125rem .5rem #0000004d;visibility:hidden;opacity:0;scale:.9;transform-origin:100% 0;transition:opacity .28s var(--ease),scale .28s var(--ease),visibility 0s .28s;pointer-events:none}
+  .tabs ul::before{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;background:conic-gradient(from 210deg,#ffffff80,#ffffff14 22%,#ffffff40 48%,#ffffff14 74%,#ffffff80);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+  .menu .tabs ul{visibility:visible;opacity:1;scale:1;pointer-events:auto;transition:opacity .28s var(--ease),scale .28s var(--ease)}
+  .tabs a{display:flex;align-items:center;gap:.7rem;height:2.75rem;padding:0 .7rem;border-radius:.75rem;font-size:.95rem;font-weight:500;letter-spacing:0;color:#fff}
+  .tabs a .i{font-size:1.2rem;fill:var(--acc)}
+  .tabs a span{color:#fff}
+  .tabs a[aria-current]{background:#ffffff1a;color:#fff}
+  .tabs a:active,.tabs a:active span{color:var(--acc)}
+}
+
+/* one light sweep when a ready container comes into view. loading shimmer stays until the real thing is there */
+@keyframes once{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+.sw{overflow:hidden}
+.sw::after{content:"";position:absolute;inset:0;z-index:7;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,#fff0 35%,#ffffff33 50%,#fff0 65%);transform:translateX(-120%);animation:once .9s cubic-bezier(.4,0,.2,1) var(--d,0s) both}
 @media(min-width:760px){
   html{font-size:clamp(10.875px,calc(.675vw + 2.775px),27px)}
   :root{--gx:2.5rem;--gap:1.25rem;--db:1.5rem;--sw:17rem;--vh:100vh}
   body{display:grid;grid-template-columns:var(--sw) minmax(0,1fr)}
   body::before{display:none}
   .side{display:flex;flex-direction:column;position:sticky;top:0;height:var(--vh);padding:1.625rem .875rem 1.25rem;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
-  .brand{gap:.55rem;padding:0 .625rem;margin-bottom:1.375rem;font-size:1rem}
+  .brand{position:relative;top:auto;z-index:auto;width:max-content;height:auto;gap:.55rem;padding:0 .625rem;margin-bottom:1.375rem;font-size:1rem;background:none}
   .brand img{display:block;width:2rem;height:2rem}
   .tabs{position:static;width:auto;height:auto;overflow:visible;background:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
   .tabs::before,.tg{display:none}
@@ -131,18 +154,19 @@ h2 .i{font-size:.72em;margin-top:.12em;transition:transform .3s var(--ease)}
 .tall{transition:--b .32s var(--ease),--t .32s var(--ease)}
 .tall .tabs{position:fixed;top:0;bottom:auto;transform:translateY(calc(var(--b) - 100% - var(--db)))}
 @media(min-width:760px){.tall .tabs{position:static;transform:none}.tall .side{transform:translateY(var(--t))}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:759px){.tall .brand{position:fixed;left:0;right:0;transform:translateY(var(--t))}.tall .tabs{transform:translateY(var(--t))}.tall .main{padding-top:calc(3.25rem + env(safe-area-inset-top,0px))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{:root{color-scheme:light}html,body{background:#fff;color:#000}.side,body::before{display:none!important}body{display:block}}
 </style>
 </head>
 <body>
 <!-- Icons: Phosphor Icons 2.1.1, MIT license, phosphoricons.com -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-bio" viewBox="0 0 256 256"><path d="M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z"/></symbol><symbol id="i-home" viewBox="0 0 256 256"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></symbol><symbol id="i-music" viewBox="0 0 256 256"><path d="M232,128v56a24,24,0,0,1-24,24H192a24,24,0,0,1-24-24V144a24,24,0,0,1,24-24h23.65a87.71,87.71,0,0,0-87-80H128a88,88,0,0,0-87.64,80H64a24,24,0,0,1,24,24v40a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V128A104.11,104.11,0,0,1,201.89,54.66,103.41,103.41,0,0,1,232,128Z"/></symbol><symbol id="i-news" viewBox="0 0 256 256"><path d="M216,48H56A16,16,0,0,0,40,64V184a8,8,0,0,1-16,0V88A8,8,0,0,0,8,88v96.11A24,24,0,0,0,32,208H208a24,24,0,0,0,24-24V64A16,16,0,0,0,216,48ZM176,152H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Z"/></symbol><symbol id="i-out" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></symbol><symbol id="i-shop" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></symbol><symbol id="i-video" viewBox="0 0 256 256"><path d="M192,72V184a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V72A16,16,0,0,1,32,56H176A16,16,0,0,1,192,72Zm58,.25a8.23,8.23,0,0,0-6.63,1.22L209.78,95.86A4,4,0,0,0,208,99.19v57.62a4,4,0,0,0,1.78,3.33l33.78,22.52a8,8,0,0,0,8.58.19,8.33,8.33,0,0,0,3.86-7.17V80A8,8,0,0,0,250,72.25Z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-bio" viewBox="0 0 256 256"><path d="M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z"/></symbol><symbol id="i-home" viewBox="0 0 256 256"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></symbol><symbol id="i-music" viewBox="0 0 256 256"><path d="M232,128v56a24,24,0,0,1-24,24H192a24,24,0,0,1-24-24V144a24,24,0,0,1,24-24h23.65a87.71,87.71,0,0,0-87-80H128a88,88,0,0,0-87.64,80H64a24,24,0,0,1,24,24v40a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V128A104.11,104.11,0,0,1,201.89,54.66,103.41,103.41,0,0,1,232,128Z"/></symbol><symbol id="i-news" viewBox="0 0 256 256"><path d="M216,48H56A16,16,0,0,0,40,64V184a8,8,0,0,1-16,0V88A8,8,0,0,0,8,88v96.11A24,24,0,0,0,32,208H208a24,24,0,0,0,24-24V64A16,16,0,0,0,216,48ZM176,152H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Z"/></symbol><symbol id="i-out" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></symbol><symbol id="i-shop" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></symbol><symbol id="i-video" viewBox="0 0 256 256"><path d="M192,72V184a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V72A16,16,0,0,1,32,56H176A16,16,0,0,1,192,72Zm58,.25a8.23,8.23,0,0,0-6.63,1.22L209.78,95.86A4,4,0,0,0,208,99.19v57.62a4,4,0,0,0,1.78,3.33l33.78,22.52a8,8,0,0,0,8.58.19,8.33,8.33,0,0,0,3.86-7.17V80A8,8,0,0,0,250,72.25Z"/></symbol><symbol id="i-list" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"/></symbol><symbol id="i-x" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol></svg>
 
 <aside class="side">
   <a class="brand" href="https://www.caseymccreary.com/" aria-label="Casey McCreary"><img src="https://static.wixstatic.com/media/99962e_7ed3284507f24ab6ab928c4034514ba9~mv2.png/v1/fill/w_160,h_160,al_c,q_85,enc_auto/i.png" alt="" width="64" height="64"><span><b>CASEY</b>MCCREARY</span></a>
   <nav class="tabs glass" id="nav" aria-label="Site">
-    <button class="tg" id="tg" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="i"><use href="#i-home"/></svg></button>
+    <button class="tg" id="tg" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="i ol"><use href="#i-list"/></svg><svg class="i ox"><use href="#i-x"/></svg></button>
     <ul id="links">
       <li><a href="https://www.caseymccreary.com/"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a></li>
       <li><a href="https://www.caseymccreary.com/music"><svg class="i"><use href="#i-music"/></svg><span>Music</span></a></li>
@@ -219,11 +243,33 @@ h2 .i{font-size:.72em;margin-top:.12em;transition:transform .3s var(--ease)}
 <script>
 (()=>{
 const root=document.documentElement,tg=document.getElementById('tg'),links=document.getElementById('links');let from=0;
+const phone=matchMedia('(max-width:759px)'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const sweep=(n,d=0)=>{if(still||!n)return;n.classList.remove('sw');n.offsetWidth;n.style.setProperty('--d',d+'s');n.classList.add('sw')};
+document.addEventListener('animationend',e=>{if(e.animationName==='once')e.target.classList.remove('sw')});
+(()=>{
+  if(still||!('IntersectionObserver' in self))return;
+  const keep=new Set(['fixed','absolute','sticky']);
+  const ready=n=>!(n.classList.contains('gh')||n.closest('.gh')||n.querySelector('.gh'));
+  const place=n=>{if(!keep.has(getComputedStyle(n).position))n.style.position='relative'};
+  const seen=new WeakSet();
+  const io=new IntersectionObserver(es=>{
+    const hit=es.filter(e=>e.isIntersecting&&!seen.has(e.target)).map(e=>e.target);
+    hit.forEach((n,k)=>{
+      seen.add(n);io.unobserve(n);
+      const wait=()=>{if(!ready(n)){setTimeout(wait,80);return}
+        setTimeout(()=>{place(n);sweep(n,(k%6)*.09)},350)};
+      wait();
+    });
+  },{threshold:.1});
+  const sel='.card,.row,.ad,.see,.more,.all,.out a,.ns,.chip,.al,.sp,.pl,.pop,.vp,.side,.doc,.bio,.alb,.line,.tile,.back,.screen';
+  document.querySelectorAll(sel).forEach(n=>io.observe(n));
+})();
 /* phone menu */
-function menu(v){root.classList.toggle('menu',v);tg.setAttribute('aria-expanded',v);from=scrollY}
-tg.onclick=e=>{menu(true);if(e.detail===0)links.querySelector('a').focus()};
-document.addEventListener('click',e=>{if(!e.target.closest('#nav'))menu(false)});
-addEventListener('scroll',()=>{if(Math.abs(scrollY-from)>40)menu(false)},{passive:true});
+function menu(v){if(root.classList.contains('menu')===v)return;root.classList.toggle('menu',v);tg.setAttribute('aria-expanded',v);tg.setAttribute('aria-label',v?'Close menu':'Open menu');from=scrollY;if(v)sweep(links)}
+tg.onclick=e=>{const open=!root.classList.contains('menu');menu(open);if(open&&e.detail===0)links.querySelector('a').focus()};
+document.addEventListener('click',e=>{if(!e.target.closest('#nav'))menu(false);if(e.target.closest('#links a'))menu(false)});
+addEventListener('scroll',()=>{if(phone.matches)document.querySelector('.brand').classList.toggle('glass',scrollY>8);if(Math.abs(scrollY-from)>40)menu(false)},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 
 /* ---------- inside an embed ---------- */

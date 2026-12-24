@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+Home v2.9, Music v2.7, Video v2.9, Privacy v1.2
+- Phone menu as a dropdown, one light sweep on every container
+
 ## 2026-12-23
 Home v2.8, Music v2.6, Video v2.8, Privacy v1.1
 - Video list lines up with Featured On
