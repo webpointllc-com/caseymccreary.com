@@ -22,8 +22,9 @@ const OPTIONAL = [
 ];
 
 const OWN = new Set(["/", "/music", "/video", "/bio", "/news", "/shop", "/privacy"]);
-const PLAY_SONGS = 15;
-const PLAY_VIDEOS = 6;
+const PLAY_SONGS = 19;
+const PLAY_VIDEOS = 7;
+const AUDIO = join(SITE, "audio");
 
 function read(rel) {
   return readFileSync(join(ROOT, rel), "utf8");
@@ -123,20 +124,65 @@ test("every inline script compiles", () => {
   }
 });
 
-test("Home and Music hold the same 15 songs with sound", () => {
+test("Home and Music hold the same 19 songs with sound", () => {
   const home = songsWithSound(read("site/index.html"));
   const music = songsWithSound(read("site/music.html"));
-  assert.equal(home.length, PLAY_SONGS, "Home does not hold 15 songs with sound");
-  assert.equal(music.length, PLAY_SONGS, "Music does not hold 15 songs with sound");
+  assert.equal(home.length, PLAY_SONGS, "Home does not hold 19 songs with sound");
+  assert.equal(music.length, PLAY_SONGS, "Music does not hold 19 songs with sound");
   assert.deepEqual([...home].sort(), [...music].sort());
 });
 
-test("Home and Video hold the same 6 videos that play", () => {
+test("Home and Video hold the same 7 videos that play", () => {
   const home = videosThatPlay(read("site/index.html"));
   const video = videosThatPlay(read("site/video.html"));
-  assert.equal(home.length, PLAY_VIDEOS, "Home does not hold 6 videos that play");
-  assert.equal(video.length, PLAY_VIDEOS, "Video does not hold 6 videos that play");
+  assert.equal(home.length, PLAY_VIDEOS, "Home does not hold 7 videos that play");
+  assert.equal(video.length, PLAY_VIDEOS, "Video does not hold 7 videos that play");
   assert.deepEqual([...home].sort(), [...video].sort());
+});
+
+function audioNames(html) {
+  const names = [];
+  const re = /mp3:'audio\/([^']+)'/g;
+  let m;
+  while ((m = re.exec(html))) names.push(m[1]);
+  return names;
+}
+
+test("every audio file named in a page is in site/audio and every file there is used", () => {
+  assert.ok(existsSync(AUDIO), "site/audio is missing");
+  const named = new Set();
+  for (const file of ["index.html", "music.html", "video.html"]) {
+    for (const name of audioNames(read("site/" + file))) named.add(name);
+  }
+  const onDisk = readdirSync(AUDIO).filter((name) => !name.startsWith("."));
+  for (const name of named) {
+    assert.ok(existsSync(join(AUDIO, name)), name + " is named in a page but missing from site/audio/");
+  }
+  for (const name of onDisk) {
+    assert.ok(named.has(name), name + " is in site/audio/ but no page uses it");
+  }
+});
+
+test("every Watch link points to a video that exists", () => {
+  const play = new Set(videosThatPlay(read("site/video.html")));
+  for (const file of ["index.html", "music.html", "video.html"]) {
+    const html = read("site/" + file);
+    assert.match(html, /\?v=/, file + " has no Watch query");
+    const ids = [];
+    const built = /VIDEO\s*\+\s*'\?v='\s*\+\s*s\.id|VIDEO\}\?v=\$\{s\.id\}/g;
+    assert.ok(built.test(html) || html.includes("?v="), file + " does not build Watch links");
+    const listed = html.match(/HASVID=new Set\(\[([^\]]*)\]\)/);
+    if (listed) {
+      const re = /'([^']+)'/g;
+      let m;
+      while ((m = re.exec(listed[1]))) ids.push(m[1]);
+    } else {
+      ids.push(...videosThatPlay(html.includes("const VIDEOS=") ? html : read("site/video.html")));
+    }
+    for (const id of ids) {
+      assert.ok(play.has(id), file + " Watch id " + id + " is not a video that plays");
+    }
+  }
 });
 
 test("the repo holds no local address, home path or key", () => {

@@ -24,7 +24,7 @@
 @property --b{syntax:"<length>";inherits:true;initial-value:0px}
 @property --t{syntax:"<length>";inherits:true;initial-value:0px}
 @property --e{syntax:"<length>";inherits:true;initial-value:0px}
-/* Casey McCreary music page, v2.4. Dark only. Kit copied from Home v2.3.
+/* Casey McCreary music page, v2.5. Dark only. Kit copied from Home v2.3.
    Every size is rem or em and the root size follows the window, so type, spacing and letter-spacing scale as one. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;
@@ -107,6 +107,20 @@ h2 .i{font-size:.72em;margin-top:.12em;transition:transform .3s var(--ease)}
 .row .pic{border-radius:.375rem}
 .row .vt{margin:0}
 .du{font-size:.8125rem;font-variant-numeric:tabular-nums}
+.see{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.28rem;height:1.75rem;min-width:40px;min-height:40px;padding:0 .55rem 0 .45rem;border-radius:9rem;background:#ffffff17;color:#fff;font-size:.75rem;font-weight:600;flex:none;white-space:nowrap}
+.see[hidden]{display:none}
+.see .i{font-size:.8rem;fill:var(--acc)}
+.see:active,.see.tap{color:var(--acc)}
+.see::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,40px);height:max(100%,40px);transform:translate(-50%,-50%)}
+.see.onpic{position:absolute;z-index:4;left:.625rem;bottom:.5rem;background:#000000a6}
+.sqs>li,.cards>li,.tile{position:relative}
+.sqs .see.onpic,.cards .see.onpic{bottom:auto;top:calc(var(--w) - 2.25rem)}
+.big{position:relative}
+.line{display:flex;align-items:center;column-gap:.45rem;border-top:1px solid var(--line)}
+.line>.card{flex:1;min-width:0}
+.line .row,.line .trk{border-top:0}
+.row{grid-template-columns:3rem minmax(0,1fr)}
+.trk{grid-template-columns:1.5rem 3rem minmax(0,1fr)}
 
 /* slow connection: full page picture with small moving dots */
 #sp{position:absolute;inset:0 0 auto;height:100vh;z-index:100;overflow:hidden;opacity:0;visibility:hidden;background:#000 url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABUOEBIQDRUSERIYFhUZHzQiHx0dH0AuMCY0TENQT0tDSUhUXnlmVFlyWkhJaY9qcnyAh4iHUWWUn5ODnXmEh4L/2wBDARYYGB8cHz4iIj6CVklWgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoL/wAARCAAfADgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDjqKKWgBKXacZxxRgk4Aq3IG8hIyhDemMUAU6KcwIOCCKSgBKKKKAHKeacODTKWncDT0IKLwyMAQq960rr7MLgzSLlxgiufinaNWUdGxk96vTy74lw2ABVKwhuqTLcBHC4AJFZx9qsTnEIX3zVY9KTYAaKSipGf//Z) 51% 50%/cover}
@@ -407,7 +421,7 @@ input[type=range]::-moz-range-thumb{width:.75rem;height:.75rem;border:0;border-r
   <canvas id="sky" aria-hidden="true"></canvas>
   <span class="grab" aria-hidden="true"></span>
   <button class="b x" data-do="close" aria-label="Close player"><svg class="i"><use href="#i-down"/></svg></button>
-  <span class="big"><img id="big" alt=""></span>
+  <span class="big"><img id="big" alt=""><a class="see onpic" id="see" hidden></a></span>
   <b class="pt one" id="pt"></b><span class="ps one" id="ps"></span>
   <span class="sk"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Song position"></span>
   <div class="tm"><span id="now">0:00</span><span id="len"></span></div>
@@ -445,7 +459,7 @@ const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`,EQ='<span class="eq"><i
 const ORIGINALS=[
 {id:'paper-tigers',t:'Paper Tigers',len:'3:10',mp3:'22a4b2_3d98171b9bbf4f9dafbf9fbf37fd9742.mp3',art:'22a4b2_98fdb2d24f3a4dc8bed1dc91cd8b4c97~mv2.png'},
 {id:'fools-gold',t:"Fool's Gold",len:'3:11',mp3:'22a4b2_292b8862a6be4d42b0e8e91e731d9e0d.mp3',art:'22a4b2_363c83ede00947f1ab92a2b8e1bae179~mv2.png'},
-{id:'climbin',t:"Climbin'",scene:'clouds',len:'3:05',mp3:'22a4b2_30f26c860b2c4e0983c12d69c01bcd31.wav',art:'22a4b2_c1ff515fd6fb4bd9a262ccbb66626235~mv2.png'},
+{id:'climbin',t:"Climbin'",scene:'clouds',len:'3:05',mp3:'audio/climbin.mp3',art:'22a4b2_c1ff515fd6fb4bd9a262ccbb66626235~mv2.png'},
 {id:'sweet-dreams',t:'Sweet Dreams',len:'4:54',mp3:'22a4b2_62df9e3cdfc5470385929e95bb437c42.mp3',art:'22a4b2_e7b9ae52e5d94ab889af0581dd0346f9~mv2.png'},
 {id:'psychedelic-eyes',t:'Psychedelic Eyes',len:'3:53',mp3:'22a4b2_0f10cf2815734c1bbeaa69930f6f2e09.mp3',art:'22a4b2_611038346d9d44b7ac595ad604c47f86~mv2.png'},
 {id:'with-the-monsters',t:'With The Monsters',len:'3:31',mp3:'22a4b2_0d4e0e663b784b43b824932ed7d929cf.mp3',art:'22a4b2_058a46ddd8f1401bbdacdc08d5c43b33~mv2.png'},
@@ -453,7 +467,7 @@ const ORIGINALS=[
 {id:'mia',t:'MIA',len:'5:14',mp3:'22a4b2_d6e7b677309a4841af5af7a0edb63d1e.mp3',art:'99962e_e2b6385967464d248b070f68bccdeb56~mv2.jpg'},
 {id:'back-to-the-sky',t:'Back to the Sky',len:'2:54',mp3:'22a4b2_e2d3ae18e72f402382da71c121b1d6af.mp3',art:'22a4b2_f3f97c13fcaf45a4b2275f2aa027dcc5~mv2.png'},
 {id:'touch-the-sky',t:'Touch The Sky',scene:'space',len:'2:20',mp3:'99962e_0ebba2be502846989e2be50dbd6d97a0.mp3',art:'99962e_339f111c96e4401693f35ae1f890dcf3~mv2.jpg'},
-{id:'boston-rain',t:'Boston Rain',art:'22a4b2_bb7ea09c84614226ab0de90db14d8774~mv2.jpeg',f:'fp_0.72_0.50'}
+{id:'boston-rain',t:'Boston Rain',len:'3:44',mp3:'audio/boston-rain.mp3',art:'22a4b2_bb7ea09c84614226ab0de90db14d8774~mv2.jpeg',f:'fp_0.72_0.50'}
 ];
 const COVERS=[
 {id:'goodbye-yellow-brick-road',t:'Goodbye Yellow Brick Road',by:'Elton John',len:'3:21',mp3:'99962e_28eab0a747dd421db672202687b2194e.mp3',art:'22a4b2_60992a9863fe48769b1f5b67db442535~mv2.png',f:'fp_0.30_0.50'},
@@ -461,9 +475,9 @@ const COVERS=[
 {id:'you-make-me-feel-so-young',t:'You Make Me Feel So Young',by:'Frank Sinatra',len:'2:55',mp3:'22a4b2_96100c210d764762b2f64d15811d59eb.mp3',art:'22a4b2_2aba34047c694b7dbc981391631b998a~mv2.png'},
 {id:'iris',t:'Iris',by:'Goo Goo Dolls',len:'2:44',mp3:'22a4b2_b7b87d5592b246f7a34ba471cdda0f4b.mp3',art:'22a4b2_c2c80afc4feb479d8fe9264c5daa2070~mv2.png'},
 {id:'the-logical-song',t:'The Logical Song',by:'Supertramp',len:'3:53',mp3:'22a4b2_8a44a43a9c7947e2b6bb729959f717f2.mp3',art:'22a4b2_ea2e4350f42e4b87888c5a9c6009e317~mv2.png'},
-{id:'fly-me-to-the-moon',t:'Fly Me to the Moon',by:'Frank Sinatra',art:'22a4b2_5ffdfeb7132c43bebb357ca56b89e1d5~mv2.png'},
-{id:'this-charming-man',t:'This Charming Man',by:'The Smiths',art:'22a4b2_4e00222490ba4c3a8fc813bcd00749cb~mv2.jpeg',f:'fp_0.36_0.50'},
-{id:'mack-the-knife',t:'Mack the Knife',by:'Bobby Darin',art:'22a4b2_0658f0685c754295863615f66045003e~mv2.jpeg'},
+{id:'fly-me-to-the-moon',t:'Fly Me to the Moon',by:'Frank Sinatra',len:'3:19',mp3:'audio/fly-me-to-the-moon.mp3',art:'22a4b2_5ffdfeb7132c43bebb357ca56b89e1d5~mv2.png'},
+{id:'this-charming-man',t:'This Charming Man',by:'The Smiths',len:'2:33',mp3:'audio/this-charming-man.mp3',art:'22a4b2_4e00222490ba4c3a8fc813bcd00749cb~mv2.jpeg',f:'fp_0.36_0.50'},
+{id:'mack-the-knife',t:'Mack the Knife',by:'Bobby Darin',len:'3:40',mp3:'audio/mack-the-knife.mp3',art:'22a4b2_0658f0685c754295863615f66045003e~mv2.jpeg'},
 {id:'a-house-is-not-a-home',t:'A House Is Not A Home',by:'Luther Vandross',art:'99962e_e334c9a3d44b4953b9bc5cb25621b7af~mv2.png',f:'fp_0.50_0.50'}
 ];
 
@@ -479,7 +493,7 @@ const STORIES=[
 /*@SRC*/
 const src=(o,w,h)=>o.yt?`https://i.ytimg.com/vi_webp/${o.yt}/${w>480?'maxres':'mq'}default.webp`
   :`https://static.wixstatic.com/media/${o.pic||o.art}/v1/${o.crop||''}fill/w_${w},h_${h},${o.f||'al_c'},q_80,enc_auto/i.jpg`;
-const song=s=>'https://static.wixstatic.com/mp3/'+s.mp3;
+const song=s=>s.mp3.includes('/')?'https://webpointllc-com.github.io/caseymccreary.com/audio/'+s.mp3.split('/').pop():'https://static.wixstatic.com/mp3/'+s.mp3;
 /*@END*/
 const pic=(o,k,cls,ratio,widths,sizes,first)=>{
   const set=(o.yt?[320,1280]:widths).map(w=>`${src(o,w,Math.round(w/ratio),k)} ${w}w`).join(',');
@@ -488,10 +502,13 @@ const pic=(o,k,cls,ratio,widths,sizes,first)=>{
 const W1=[200,400,600],W0=[96,192];
 const SONGS=[...ORIGINALS,...COVERS],Q=SONGS.filter(s=>s.mp3),O=ORIGINALS.length;
 const sub=s=>!s.mp3?'Coming soon':s.by?s.by+' cover':'Casey McCreary';
-const cardItem=(s,html)=>s.mp3?`<li><button class="card hit" data-song="${s.id}">${html}</button></li>`:`<li class="off"><div class="card">${html}</div></li>`;
+const HASVID=new Set(['fools-gold','psychedelic-eyes','boston-rain','goodbye-yellow-brick-road','fly-me-to-the-moon','this-charming-man','mack-the-knife']);
+const hasVid=id=>HASVID.has(id);
+const see=(s,on)=>hasVid(s.id)?`<a class="see${on?' onpic':''}" href="${VIDEO}?v=${s.id}" aria-label="Watch the video: ${s.t}">${ic('video')}Watch</a>`:'';
+const cardItem=(s,html)=>s.mp3?`<li class="tile"><button class="card hit" data-song="${s.id}">${html}</button>${see(s,1)}</li>`:`<li class="off"><div class="card">${html}</div></li>`;
 const trackItem=(s,n)=>{
-  const html=`<span class="num">${n}</span>${pic(s,'s-'+s.id,'sq',1,W0,'3rem')}${s.mp3?`<span class="ov">${ic('play')}${EQ}</span>`:''}</span><span><span class="vt one">${s.t}</span><span class="vs one">${sub(s)}</span></span><span class="du">${s.len||''}</span>`;
-  return s.mp3?`<li><button class="card hit trk" data-song="${s.id}">${html}</button></li>`:`<li class="off"><div class="card trk">${html}</div></li>`;
+  const html=`<span class="num">${n}</span>${pic(s,'s-'+s.id,'sq',1,W0,'3rem')}${s.mp3?`<span class="ov">${ic('play')}${EQ}</span>`:''}</span><span><span class="vt one">${s.t}</span><span class="vs one">${sub(s)}</span></span>`;
+  return s.mp3?`<li class="line"><button class="card hit trk" data-song="${s.id}">${html}</button>${see(s)}<span class="du">${s.len||''}</span></li>`:`<li class="off"><div class="card trk">${html}<span class="du">${s.len||''}</span></div></li>`;
 };
 
 /* cards: three copies of the originals, so the shelf can loop like the source */
@@ -554,6 +571,7 @@ function show(){
   E('tb').textContent=sub(s);E('ps').textContent=s.by?`Casey McCreary \u00b7 ${sub(s)}`:sub(s);
   swap(E('art'),a,P);swap(E('big'),src(s,720,720,k),pop);all('.glow',g=>g.style.backgroundImage=`url("${a}")`);
   E('len').textContent=s.len;E('now').textContent='0:00';seek.value=0;bar(0);sky.set(s.scene);
+  const w=E('see');if(hasVid(s.id)){w.hidden=false;w.href=VIDEO+'?v='+s.id;w.setAttribute('aria-label','Watch the video: '+s.t);w.innerHTML=ic('video')+'Watch'}else w.hidden=true;
   if('mediaSession'in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'Casey McCreary',artwork:[{src:new URL(src(s,512,512,k),location.href).href,sizes:'512x512'}]});
 }
 /* line up a song; its controls stay ghosts until the audio can really play */
