@@ -1,0 +1,173 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Script } from "node:vm";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = join(ROOT, "site");
+
+const PAGES = [
+  { file: "index.html", canonical: "https://www.caseymccreary.com/" },
+  { file: "music.html", canonical: "https://www.caseymccreary.com/music" },
+  { file: "video.html", canonical: "https://www.caseymccreary.com/video" },
+  { file: "privacy.html", canonical: "https://www.caseymccreary.com/privacy" },
+];
+
+const OPTIONAL = [
+  { file: "bio.html", canonical: "https://www.caseymccreary.com/bio" },
+  { file: "news.html", canonical: "https://www.caseymccreary.com/news" },
+  { file: "shop.html", canonical: "https://www.caseymccreary.com/shop" },
+];
+
+const OWN = new Set(["/", "/music", "/video", "/bio", "/news", "/shop", "/privacy"]);
+const PLAY_SONGS = 15;
+const PLAY_VIDEOS = 6;
+
+function read(rel) {
+  return readFileSync(join(ROOT, rel), "utf8");
+}
+
+function presentPages() {
+  const extra = OPTIONAL.filter((p) => existsSync(join(SITE, p.file)));
+  return PAGES.concat(extra);
+}
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (name === ".git") continue;
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) walk(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+function songsWithSound(html) {
+  const ids = [];
+  const re = /\{id:'([^']+)'[^}]*\b(?:mp3|wav):'[^']+'/g;
+  let m;
+  while ((m = re.exec(html))) ids.push(m[1]);
+  return ids;
+}
+
+function videosThatPlay(html) {
+  const block = html.match(/const VIDEOS=\[([\s\S]*?)\];/);
+  assert.ok(block, "VIDEOS list missing");
+  const ids = [];
+  const re = /\{id:'([^']+)'[^}]*\b(?:yt|mp4):'[^']+'/g;
+  let m;
+  while ((m = re.exec(block[1]))) ids.push(m[1]);
+  return ids;
+}
+
+function ownLinks(html) {
+  const found = [];
+  const patterns = [
+    /https?:\/\/(?:www\.)?caseymccreary\.com(\/[^"'\\\s]*)?/gi,
+    /(?:href|src)=["'](\/[^"']*)["']/gi,
+  ];
+  for (const re of patterns) {
+    let m;
+    while ((m = re.exec(html))) {
+      let path = m[1] || "/";
+      if (!path.startsWith("/")) path = "/" + path;
+      path = path.split("#")[0].split("?")[0];
+      if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+      found.push(path || "/");
+    }
+  }
+  return found;
+}
+
+test("required pages exist with the canonical line right after the title", () => {
+  for (const page of presentPages()) {
+    const path = join(SITE, page.file);
+    assert.ok(existsSync(path), page.file + " is missing");
+    const html = readFileSync(path, "utf8");
+    const title = html.match(/<title>.*?<\/title>\n/);
+    assert.ok(title, page.file + " has no title line");
+    const after = html.slice(title.index + title[0].length);
+    const want = `<link rel="canonical" href="${page.canonical}">\n`;
+    assert.ok(after.startsWith(want), page.file + " is missing its canonical line");
+  }
+  assert.ok(existsSync(join(SITE, "404.html")), "404.html is missing");
+  assert.ok(existsSync(join(SITE, ".nojekyll")), ".nojekyll is missing");
+});
+
+test("each page keeps base target _top and the casey-embed message, Privacy too", () => {
+  for (const page of presentPages()) {
+    const html = readFileSync(join(SITE, page.file), "utf8");
+    assert.match(html, /<base target="_top">/, page.file + " is missing <base target=\"_top\">");
+    assert.match(html, /casey-embed/, page.file + " is missing the casey-embed message");
+  }
+});
+
+test("every inline script compiles", () => {
+  const files = presentPages().map((p) => p.file).concat(["404.html"]);
+  for (const file of files) {
+    const html = readFileSync(join(SITE, file), "utf8");
+    const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+    let m;
+    let n = 0;
+    while ((m = re.exec(html))) {
+      if (/\bsrc\s*=/.test(m[1])) continue;
+      n += 1;
+      try {
+        new Script(m[2], { filename: file + "#" + n });
+      } catch (err) {
+        assert.fail(file + " script " + n + " does not compile: " + err.message);
+      }
+    }
+  }
+});
+
+test("Home and Music hold the same 15 songs with sound", () => {
+  const home = songsWithSound(read("site/index.html"));
+  const music = songsWithSound(read("site/music.html"));
+  assert.equal(home.length, PLAY_SONGS, "Home does not hold 15 songs with sound");
+  assert.equal(music.length, PLAY_SONGS, "Music does not hold 15 songs with sound");
+  assert.deepEqual([...home].sort(), [...music].sort());
+});
+
+test("Home and Video hold the same 6 videos that play", () => {
+  const home = videosThatPlay(read("site/index.html"));
+  const video = videosThatPlay(read("site/video.html"));
+  assert.equal(home.length, PLAY_VIDEOS, "Home does not hold 6 videos that play");
+  assert.equal(video.length, PLAY_VIDEOS, "Video does not hold 6 videos that play");
+  assert.deepEqual([...home].sort(), [...video].sort());
+});
+
+test("the repo holds no local address, home path or key", () => {
+  const banned = [
+    { re: new RegExp(["127", "0", "0", "1"].join("\\.")), why: "loopback address" },
+    { re: new RegExp("local" + "host", "i"), why: "local host name" },
+    { re: new RegExp("/" + "Users" + "/"), why: "home path" },
+    { re: /BEGIN [A-Z ]*PRIVATE KEY/, why: "private key" },
+    { re: /\bghp_[A-Za-z0-9]{20,}\b/, why: "github token" },
+    { re: /\bgithub_pat_[A-Za-z0-9_]{20,}\b/, why: "github pat" },
+    { re: /\bAKIA[0-9A-Z]{16}\b/, why: "aws key" },
+    { re: /\bsk_live_[A-Za-z0-9]+\b/, why: "secret key" },
+    { re: /\bapi[_-]?key\b\s*[:=]/i, why: "api key" },
+  ];
+  for (const file of walk(ROOT)) {
+    const text = readFileSync(file);
+    if (text.includes(0)) continue;
+    const body = text.toString("utf8");
+    const rel = relative(ROOT, file);
+    for (const rule of banned) {
+      assert.equal(rule.re.test(body), false, rel + " contains " + rule.why);
+    }
+  }
+});
+
+test("own-site links stay on /, /music, /video, /bio, /news, /shop, /privacy", () => {
+  const files = presentPages().map((p) => p.file).concat(["404.html"]);
+  for (const file of files) {
+    const html = readFileSync(join(SITE, file), "utf8");
+    for (const path of ownLinks(html)) {
+      assert.ok(OWN.has(path), file + " links to " + path);
+    }
+  }
+});
