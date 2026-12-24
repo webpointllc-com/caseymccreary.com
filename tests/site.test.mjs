@@ -171,3 +171,35 @@ test("own-site links stay on /, /music, /video, /bio, /news, /shop, /privacy", (
     }
   }
 });
+
+test("Wix code compiles, is under 5 KB, and every file in PAGES is in site/", () => {
+  const path = join(ROOT, "wix", "wix-code.html");
+  assert.ok(existsSync(path), "wix/wix-code.html is missing");
+  const raw = readFileSync(path);
+  assert.ok(raw.length < 5 * 1024, "Wix code is not under 5 KB");
+  const html = raw.toString("utf8");
+  const scripts = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m;
+  let n = 0;
+  while ((m = scripts.exec(html))) {
+    if (/\bsrc\s*=/.test(m[1])) continue;
+    n += 1;
+    try {
+      new Script(m[2], { filename: "wix/wix-code.html#" + n });
+    } catch (err) {
+      assert.fail("Wix code does not compile: " + err.message);
+    }
+  }
+  assert.ok(n > 0, "Wix code has no script");
+  const block = html.match(/PAGES\s*=\s*\{([^}]*)\}/);
+  assert.ok(block, "PAGES missing from Wix code");
+  const entry = /'([^']+)':\s*'([^']*)'/g;
+  let found = 0;
+  while ((m = entry.exec(block[1]))) {
+    found += 1;
+    const file = m[1] === "/" ? "index.html" : m[2];
+    assert.ok(file, m[1] + " has no file in PAGES");
+    assert.ok(existsSync(join(SITE, file)), file + " is missing from site/");
+  }
+  assert.equal(found, 4, "PAGES should list Home, Music, Video and Privacy");
+});

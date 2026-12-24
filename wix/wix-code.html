@@ -1,0 +1,68 @@
+<link rel="preconnect" href="https://webpointllc-com.github.io">
+<!-- Casey's Site, Wix code v3.0. Loads Home, Music, Video and Privacy from GitHub, full window, on phones and computers, over the old Wix page. Bio, News and Shop open the same way once those files exist on GitHub. Until then the old page stays.
+     Wix dashboard > Settings > Custom Code > Add Custom Code. Add to: All pages, Load once. Place in: Body - start. Type: Essential.
+     This code does not change when a page changes. -->
+<style>
+#casey{position:fixed;inset:0;z-index:99990;background:#1c1c1e}
+#casey iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
+#casey.up iframe{opacity:1}
+#casey p{position:absolute;left:0;right:0;top:54%;margin:0;display:flex;justify-content:center;gap:7px;opacity:0;animation:casey-in .3s 1s forwards}
+#casey i{width:7px;height:7px;border-radius:50%;background:#fff;animation:casey-hop .45s infinite alternate ease-in-out}
+#casey i:nth-child(2){animation-delay:.15s}#casey i:nth-child(3){animation-delay:.3s}
+#casey.up p{display:none}
+@keyframes casey-in{to{opacity:1}}
+@keyframes casey-hop{to{transform:translateY(-8px)}}
+html.casey,html.casey body{overflow:hidden!important}
+html.casey #SITE_CONTAINER{visibility:hidden!important}
+</style>
+<script>
+(function(){
+  var HOST='https://webpointllc-com.github.io',BASE='/caseymccreary.com/',
+      PAGES={'/':'','/music':'music.html','/video':'video.html','/privacy':'privacy.html'},
+      LATER={'/bio':'bio.html','/news':'news.html','/shop':'shop.html'},
+      root=document.documentElement,box=null,now,wait,
+      meta=function(){return document.querySelector('meta[name=viewport]')},was=(meta()||{}).content;
+  /* Wix pins phones to 320 wide, that breaks a phone held sideways. It sets it again while loading, so keep watch */
+  function view(v){var m=meta();if(m&&v&&m.content!==v)m.content=v}
+  function wide(){if(box)view('width=device-width, initial-scale=1')}
+  new MutationObserver(wide).observe(document.head,{subtree:true,childList:true,attributes:true,attributeFilter:['content']});
+  function close(){if(box)box.remove();box=null;wait=0;root.classList.remove('casey');view(was)}
+  function href(name){return HOST+BASE+name}
+  function page(path){return PAGES.hasOwnProperty(path)?PAGES[path]:LATER.hasOwnProperty(path)?LATER[path]:null}
+  function kept(path){try{return localStorage.getItem('casey:'+path)==='1'}catch(e){return false}}
+  function keep(path){try{localStorage.setItem('casey:'+path,'1')}catch(e){}}
+  function drop(path){try{localStorage.removeItem('casey:'+path)}catch(e){}}
+  function go(){
+    if(!document.body)return;
+    var path=location.pathname.toLowerCase().replace(/\/+$/,'')||'/',name;
+    if(path!==now){
+      now=path;close();name=page(path);
+      if(name!==null){
+        if(PAGES.hasOwnProperty(path)||kept(path))open(path,name);
+        else ask(path,name);
+      }
+    }
+    wide();
+    /* the old boxes under it stop working in the background. replace: the Back button must not notice */
+    if(box&&box.className)document.querySelectorAll('#SITE_CONTAINER iframe[src*=".filesusr.com/html/"]:not([data-off])').forEach(function(f){f.setAttribute('data-off','');try{f.contentWindow.location.replace('about:blank')}catch(e){}});
+  }
+  function ask(path,name){
+    wait=1;
+    fetch(href(name),{method:'HEAD'}).then(function(r){
+      if(!wait||now!==path)return;
+      wait=0;
+      if(r.ok){keep(path);open(path,name)}
+    },function(){if(now===path)wait=0});
+  }
+  function open(path,name){
+    var u=href(name),b=box=document.createElement('div'),f=document.createElement('iframe'),
+        fail=function(){if(box===b&&!b.className){if(LATER.hasOwnProperty(path))drop(path);close()}};
+    b.id='casey';b.innerHTML='<p><i></i><i></i><i></i></p>';
+    f.title='Casey McCreary';f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write; web-share';f.src=u;
+    b.prepend(f);document.body.prepend(b);root.classList.add('casey');
+    fetch(u,{method:'HEAD'}).then(function(r){if(!r.ok)fail()},fail);setTimeout(fail,12000);
+  }
+  addEventListener('message',function(e){if(box&&e.origin===HOST&&e.source===box.firstChild.contentWindow&&e.data&&e.data.type==='casey-embed')box.className='up'});
+  go();setInterval(go,400);
+})();
+</script>
