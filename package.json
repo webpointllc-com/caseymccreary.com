@@ -1,0 +1,8 @@
+{
+  "name": "caseymccreary.com",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/site.test.mjs",
+    "start": "node -e \"const http=require('http'),fs=require('fs'),path=require('path'),url=require('url');const root=path.join(process.cwd(),'site');const port=Number(process.env.PORT)||4173;http.createServer((q,s)=>{let p=decodeURIComponent(url.parse(q.url).pathname);if(p.endsWith('/'))p+='index.html';const f=path.normalize(path.join(root,p));if(!f.startsWith(root)){s.writeHead(403);s.end();return}fs.readFile(f,(e,d)=>{if(e){s.writeHead(404,{'Content-Type':'text/html; charset=utf-8'});fs.createReadStream(path.join(root,'404.html')).pipe(s);return}const ext=path.extname(f);s.writeHead(200,{'Content-Type':ext==='.html'?'text/html; charset=utf-8':'application/octet-stream'});s.end(d)})}).listen(port,'0.0.0.0',()=>console.log('site on port '+port))\""
+  }
+}
