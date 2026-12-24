@@ -172,7 +172,7 @@ test("own-site links stay on /, /music, /video, /bio, /news, /shop, /privacy", (
   }
 });
 
-test("Wix code compiles, is under 5 KB, and every file in PAGES is in site/", () => {
+test("Wix code compiles, is under 5 KB, start list files exist, pages.json lists the site pages", () => {
   const path = join(ROOT, "wix", "wix-code.html");
   assert.ok(existsSync(path), "wix/wix-code.html is missing");
   const raw = readFileSync(path);
@@ -191,15 +191,28 @@ test("Wix code compiles, is under 5 KB, and every file in PAGES is in site/", ()
     }
   }
   assert.ok(n > 0, "Wix code has no script");
-  const block = html.match(/PAGES\s*=\s*\{([^}]*)\}/);
-  assert.ok(block, "PAGES missing from Wix code");
-  const entry = /'([^']+)':\s*'([^']*)'/g;
-  let found = 0;
-  while ((m = entry.exec(block[1]))) {
-    found += 1;
-    const file = m[1] === "/" ? "index.html" : m[2];
-    assert.ok(file, m[1] + " has no file in PAGES");
+  const start = html.match(/list\s*=\s*\[([^\]]*)\]/);
+  assert.ok(start, "start list missing from Wix code");
+  const names = [];
+  const entry = /'([^']*)'/g;
+  while ((m = entry.exec(start[1]))) names.push(m[1]);
+  assert.ok(names.length > 0, "start list is empty");
+  for (const name of names) {
+    const file = name === "" ? "index.html" : name + ".html";
     assert.ok(existsSync(join(SITE, file)), file + " is missing from site/");
   }
-  assert.equal(found, 4, "PAGES should list Home, Music, Video and Privacy");
+  const jsonPath = join(SITE, "pages.json");
+  assert.ok(existsSync(jsonPath), "site/pages.json is missing");
+  const listed = JSON.parse(readFileSync(jsonPath, "utf8"));
+  assert.ok(Array.isArray(listed), "pages.json must be a list");
+  const sitePages = readdirSync(SITE)
+    .filter((name) => name.endsWith(".html") && name !== "404.html")
+    .map((name) => (name === "index.html" ? "" : name.slice(0, -5)))
+    .sort();
+  assert.deepEqual([...listed].sort(), sitePages, "pages.json must list exactly the pages in site/");
+  assert.equal(listed.includes("404"), false, "404.html is not a page");
+  for (const name of listed) {
+    const file = name === "" ? "index.html" : name + ".html";
+    assert.ok(existsSync(join(SITE, file)), file + " is missing from site/");
+  }
 });

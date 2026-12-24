@@ -13,8 +13,8 @@ www.caseymccreary.com stays on Wix. Menu links on these pages already point ther
 
 ## Folder map
 
-- `site/` — what GitHub Pages publishes (`index.html`, `music.html`, `video.html`, `privacy.html`, `404.html`, `.nojekyll`)
-- `wix/wix-code.html` — the one Custom Code snippet Bill pastes into Wix
+- `site/` — what GitHub Pages publishes (`index.html`, `music.html`, `video.html`, `privacy.html`, `pages.json`, `404.html`, `.nojekyll`)
+- `wix/wix-code.html` — the one snippet for Wix, pasted once
 - `tests/site.test.mjs` — `node --test`, no packages
 - `.github/workflows/pages.yml` — on every push to `main`: test, then deploy `site/`
 - `CHANGELOG.md` — newest release on top
@@ -35,4 +35,4 @@ npm start
 
 ## How Wix loads it
 
-Wix keeps the domain. `wix/wix-code.html` is pasted once into Wix: Settings, Custom Code, All pages, Load once, Body - start, type Essential. On `/`, `/music`, `/video` and `/privacy` it opens the GitHub Pages files full window. Bio, News and Shop join the same way when those files exist here. A later page change is a GitHub push. The Wix code stays the same.
+Wix keeps the domain. The snippet is pasted once: Settings, Custom Code, All pages, Load once, Body - start, type Essential. `pages.json` says which pages are ready. A page that is not on it keeps its old Wix page. A new page only needs a release. A later page change is a GitHub push. The Wix code stays the same.
