@@ -27,7 +27,7 @@
 @property --b{syntax:"<length>";inherits:true;initial-value:0px}
 @property --t{syntax:"<length>";inherits:true;initial-value:0px}
 @property --e{syntax:"<length>";inherits:true;initial-value:0px}
-/* Casey McCreary video page, v2.10, 2026-12-24. Dark only. Kit copied from Home v2.3.
+/* Casey McCreary video page, v2.11, 2026-12-24. Dark only. Kit copied from Home v2.3.
    Every size is rem or em and the root size follows the window, so type, spacing and letter-spacing scale as one. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;
@@ -764,12 +764,13 @@ document.addEventListener('animationend',e=>{if(e.animationName==='once')e.targe
 const tg=E('tg');let from=0;
 function menu(v){if(root.classList.contains('menu')===v)return;root.classList.toggle('menu',v);tg.setAttribute('aria-expanded',v);tg.setAttribute('aria-label',v?'Close menu':'Open menu');from=scrollY;if(v)sweep(E('links'))}
 tg.onclick=e=>{const open=!root.classList.contains('menu');menu(open);if(open&&e.detail===0)E('links').querySelector('a').focus()};
-addEventListener('scroll',()=>{if(phone.matches)document.querySelector('.brand').classList.toggle('glass',scrollY>8);if(Math.abs(scrollY-from)>40)menu(false)},{passive:true});
+function setBar(){document.querySelector('.brand').classList.toggle('glass',phone.matches&&scrollY>8)}
+addEventListener('scroll',()=>{setBar();if(Math.abs(scrollY-from)>40)menu(false)},{passive:true});
 /* links to the page you are on: no reload, so the music keeps playing */
 const own=document.querySelector('.tabs a[aria-current]').href;
 all('a',a=>{if(a.href===own)a.addEventListener('click',e=>{e.preventDefault();menu(false);popup(false);
   (E('list')&&!a.matches('.tabs a,.brand')?E('list'):root).scrollIntoView({behavior:still?'auto':'smooth',block:'start'})})});
-phone.addEventListener('change',()=>{menu(false);popup(false)});
+phone.addEventListener('change',()=>{setBar();menu(false);popup(false)});
 
 addEventListener('DOMContentLoaded',()=>{
   const g=window.gsap;if(!g||still)return;

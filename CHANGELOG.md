@@ -1,6 +1,10 @@
 # Changelog
 
 ## 2026-12-24
+Home v2.11, Music v2.9, Video v2.11, Privacy v1.4
+- Bar and menu follow a turned phone
+
+## 2026-12-24
 Home v2.10, Music v2.8, Video v2.10, Privacy v1.3
 - Menu rows on one line, clean bar
 
